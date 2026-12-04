@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, X } from 'lucide-react';
 import FilterSelect from '../components/FilterSelect';
+import SalesDetailTable from '../components/SalesDetailTable';
 import DailyCompareChart from '../components/charts/DailyCompareChart';
 import { SERIES } from '../components/charts/theme';
 import type { Dataset } from '../lib/sales';
@@ -29,6 +30,8 @@ export default function MonthPage({ ds }: { ds: Dataset }) {
   const [month, setMonth] = useState(ds.lastDate.getMonth() + 1);
   const [years, setYears] = useState<number[]>(() => ds.years.filter((y) => y >= lastYear - 1));
   const [mode, setMode] = useState<Mode>('cumulative');
+  const [day, setDay] = useState<number | null>(null);
+  const [detailYearPick, setDetailYear] = useState<number | null>(null);
 
   const colorOf = (year: number) => SERIES[Math.max(ds.years.indexOf(year), 0) % SERIES.length];
   const toggleYear = (year: number) =>
@@ -65,6 +68,25 @@ export default function MonthPage({ ds }: { ds: Dataset }) {
   }, [ds, month, years, mode]);
 
   const monthName = MONTH_NAMES[month - 1];
+  const detailYear =
+    detailYearPick != null && years.includes(detailYearPick) ? detailYearPick : view.selected[0]?.year ?? null;
+
+  const detailSales = useMemo(
+    () =>
+      detailYear == null
+        ? []
+        : ds.sales.filter((s) => s.year === detailYear && s.month === month && (day == null || s.day === day)),
+    [ds, detailYear, month, day],
+  );
+  const detailTotal = detailSales.reduce((s, x) => s + x.net, 0);
+  const detailInvoices = new Set(detailSales.map((s) => s.invoice)).size;
+  const showChannel =
+    detailYear != null && ds.channelsFrom != null && detailYear >= ds.channelsFrom.getFullYear();
+
+  const changeMonth = (m: number) => {
+    setMonth(m);
+    setDay(null);
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -74,7 +96,7 @@ export default function MonthPage({ ds }: { ds: Dataset }) {
           label="Mes"
           value={String(month)}
           options={MONTH_NAMES.map((m, i) => ({ value: String(i + 1), label: m[0].toUpperCase() + m.slice(1) }))}
-          onChange={(v) => setMonth(Number(v))}
+          onChange={(v) => changeMonth(Number(v))}
         />
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-text-muted">Años</span>
@@ -129,17 +151,58 @@ export default function MonthPage({ ds }: { ds: Dataset }) {
             <DailyCompareChart
               data={view.chart}
               monthLabel={monthName}
+              selectedDay={day}
+              onSelectDay={(d) => setDay((cur) => (cur === d ? null : d))}
               series={view.selected.map((d) => ({
                 key: String(d.year),
                 color: colorOf(d.year),
                 emphasis: d.year === view.selected[0].year,
               }))}
             />
-            {view.partialDay && (
-              <p className="text-[10px] text-brand-text-muted mt-2">
-                {monthName[0].toUpperCase() + monthName.slice(1)} {lastYear} va hasta el día {view.partialDay}
-              </p>
-            )}
+            <p className="text-[10px] text-brand-text-muted mt-2">
+              Haz clic en un día para ver qué se vendió.
+              {view.partialDay &&
+                ` ${monthName[0].toUpperCase() + monthName.slice(1)} ${lastYear} va hasta el día ${view.partialDay}.`}
+            </p>
+          </div>
+
+          <div className="card p-4">
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <h2 className="section-title !mb-0">
+                Qué se vendió · {day ? `${day} de ${monthName}` : `todo ${monthName}`} {detailYear}
+              </h2>
+              {day && (
+                <button
+                  onClick={() => setDay(null)}
+                  className="flex items-center gap-1 text-[10px] font-semibold text-brand-text-secondary border border-brand-border rounded-lg px-2 py-1 hover:text-brand-navy hover:border-brand-blue transition-colors"
+                >
+                  <X size={10} />
+                  Ver todo el mes
+                </button>
+              )}
+              {view.selected.length > 1 && (
+                <div className="flex gap-1">
+                  {view.selected.map((d) => (
+                    <button
+                      key={d.year}
+                      onClick={() => setDetailYear(d.year)}
+                      className={`rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors ${
+                        d.year === detailYear
+                          ? 'bg-brand-navy text-white'
+                          : 'bg-brand-bg text-brand-text-secondary hover:text-brand-navy'
+                      }`}
+                    >
+                      {d.year}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <span className="ml-auto text-[11px] text-brand-text-secondary">
+                <span className="font-semibold text-brand-navy tabular-nums">{fmtCOP(detailTotal)}</span> ·{' '}
+                {fmtInt(detailInvoices)} factura{detailInvoices === 1 ? '' : 's'}
+              </span>
+            </div>
+            <SalesDetailTable sales={detailSales} showChannel={showChannel} />
           </div>
 
           <div className="card p-4">
