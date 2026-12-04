@@ -12,7 +12,7 @@ import {
   type InventoryItem,
   type StockStatus,
 } from '../lib/inventory';
-import { fmtCOP, fmtCompact, fmtInt, fmtPct } from '../lib/format';
+import { fmtCOP, fmtInt, fmtPct } from '../lib/format';
 
 const ALL = 'all';
 const ACTIVE = 'active';
@@ -258,7 +258,7 @@ export default function InventoryPage({ data }: { data: SheetData }) {
       </div>
 
       <div className="grid grid-cols-6 gap-3">
-        <KpiCard label="Valor inventario" value={fmtCompact(view.value)} hint={`Según saldo: ${fmtCompact(view.balanceValue)}`} />
+        <KpiCard label="Valor inventario" value={fmtCOP(view.value)} hint={`Según saldo: ${fmtCOP(view.balanceValue)}`} />
         <KpiCard label="Unidades en bodega" value={fmtInt(view.units)} hint={`Saldo calculado: ${fmtInt(view.balanceUnits)}`} />
         <KpiCard label="Referencias con stock" value={fmtInt(view.inStock)} hint={`de ${fmtInt(view.active)} con movimiento`} />
         <KpiCard label="Agotadas" value={fmtInt(view.out)} hint="Tuvieron movimiento" />

@@ -1,5 +1,5 @@
 import type { RankRow } from '../lib/metrics';
-import { fmtCompact, fmtCOP, fmtInt, fmtPct } from '../lib/format';
+import { fmtCOP, fmtInt, fmtPct } from '../lib/format';
 
 interface Props {
   title: string;
@@ -61,11 +61,8 @@ export default function RankingTable({
                     </div>
                     {r.sub && <div className="text-[9px] text-brand-text-muted">{r.sub}</div>}
                   </td>
-                  <td
-                    className="py-1.5 text-right font-semibold tabular-nums whitespace-nowrap"
-                    title={fmtCOP(r.net)}
-                  >
-                    {fmtCompact(r.net)}
+                  <td className="py-1.5 text-right font-semibold tabular-nums whitespace-nowrap">
+                    {fmtCOP(r.net)}
                   </td>
                   <td className="py-1.5 text-right tabular-nums text-brand-text-secondary">
                     {fmtInt(r.units)}

@@ -20,7 +20,7 @@ import {
   summarize,
   yearlyTotals,
 } from '../lib/metrics';
-import { fmtCompact, fmtDate, fmtDelta, fmtInt, fmtPct } from '../lib/format';
+import { fmtCOP, fmtDate, fmtDelta, fmtInt, fmtPct } from '../lib/format';
 
 interface Props {
   ds: Dataset;
@@ -79,7 +79,7 @@ export default function OverviewPage({ ds, filters }: Props) {
   const attainmentHint = dimensionFiltered
     ? 'Solo sin filtros de vendedor, categoría, canal, prefijo o cliente'
     : attainment
-      ? `${MONTHS[attainment.range.from - 1]}–${MONTHS[attainment.range.to - 1]} · meta ${fmtCompact(attainment.budget)}`
+      ? `${MONTHS[attainment.range.from - 1]}–${MONTHS[attainment.range.to - 1]} · meta ${fmtCOP(attainment.budget)}`
       : 'Sin presupuesto en meses cerrados';
 
   return (
@@ -93,7 +93,7 @@ export default function OverviewPage({ ds, filters }: Props) {
       <div className="grid grid-cols-6 gap-3">
         <KpiCard
           label="Ventas netas"
-          value={fmtCompact(cur.net)}
+          value={fmtCOP(cur.net)}
           delta={d(cur.net, prev.net)}
           deltaLabel={vsLabel}
           hint={`Descuento prom. ${fmtPct(cur.discountPct)}`}
@@ -111,7 +111,7 @@ export default function OverviewPage({ ds, filters }: Props) {
         />
         <KpiCard
           label="Ticket promedio"
-          value={fmtCompact(cur.avgTicket)}
+          value={fmtCOP(cur.avgTicket)}
           delta={d(cur.avgTicket, prev.avgTicket)}
           deltaLabel={vsLabel}
         />

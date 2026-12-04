@@ -3,7 +3,7 @@ import RankingTable from '../components/RankingTable';
 import type { Dataset, Sale } from '../lib/sales';
 import { periodLabel, periodRange, type Filters } from '../lib/filters';
 import { rankBy, salesFor } from '../lib/metrics';
-import { fmtCompact } from '../lib/format';
+import { fmtCOP } from '../lib/format';
 
 interface Props {
   ds: Dataset;
@@ -22,7 +22,7 @@ export default function ProductsPage({ ds, filters }: Props) {
   }, [ds, year, period]);
 
   const periodText = period === 'all' ? String(year) : `${periodLabel(period)} ${year}`;
-  const note = `${rows.length} productos · domicilios aparte (${fmtCompact(shippingNet)})`;
+  const note = `${rows.length} productos · domicilios aparte (${fmtCOP(shippingNet)})`;
 
   return (
     <div className="grid grid-cols-2 gap-5 items-start">

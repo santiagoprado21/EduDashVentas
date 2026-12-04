@@ -16,7 +16,7 @@ import {
   type FairSummary,
   type FeriasPayload,
 } from '../lib/ferias';
-import { fmtCOP, fmtCompact, fmtInt, fmtPct } from '../lib/format';
+import { fmtCOP, fmtInt, fmtPct } from '../lib/format';
 
 const KIND_OPTIONS = [
   { value: 'all', label: 'Todas' },
@@ -37,16 +37,16 @@ function dateRange(s: FairSummary) {
 function Kpis({ s, count }: { s: Omit<FairSummary, 'fair'>; count?: number }) {
   return (
     <div className="grid grid-cols-6 gap-3">
-      <KpiCard label="Ventas" value={fmtCompact(s.sales)} hint={count != null ? `${count} ferias con ventas` : undefined} />
-      <KpiCard label="Gastos" value={fmtCompact(s.expenses)} />
+      <KpiCard label="Ventas" value={fmtCOP(s.sales)} hint={count != null ? `${count} ferias con ventas` : undefined} />
+      <KpiCard label="Gastos" value={fmtCOP(s.expenses)} />
       <KpiCard
         label="Ganancia"
-        value={fmtCompact(s.profit)}
+        value={fmtCOP(s.profit)}
         hint={s.margin != null ? `Margen ${fmtPct(s.margin, 0)}` : undefined}
       />
       <KpiCard label="Unidades" value={fmtInt(s.units)} />
-      <KpiCard label="Ticket promedio" value={fmtCompact(s.avgTicket)} hint="Ventas directas" />
-      <KpiCard label="Ventas por día" value={s.perDay != null ? fmtCompact(s.perDay) : '—'} />
+      <KpiCard label="Ticket promedio" value={fmtCOP(s.avgTicket)} hint="Ventas directas" />
+      <KpiCard label="Ventas por día" value={s.perDay != null ? fmtCOP(s.perDay) : '—'} />
     </div>
   );
 }
@@ -78,20 +78,19 @@ function FairsTable({ rows, onSelect }: { rows: FairSummary[]; onSelect: (name: 
               </td>
               <td className="py-1.5 text-brand-text-secondary whitespace-nowrap">{dateRange(r)}</td>
               <td className="py-1.5 text-right tabular-nums">{r.fair.days || '—'}</td>
-              <td className="py-1.5 text-right font-semibold tabular-nums" title={fmtCOP(r.sales)}>
-                {r.sales ? fmtCompact(r.sales) : '—'}
+              <td className="py-1.5 text-right font-semibold tabular-nums whitespace-nowrap">
+                {r.sales ? fmtCOP(r.sales) : '—'}
               </td>
-              <td className="py-1.5 text-right tabular-nums text-alert-critical" title={fmtCOP(r.expenses)}>
-                {r.expenses ? fmtCompact(r.expenses) : '—'}
+              <td className="py-1.5 text-right tabular-nums whitespace-nowrap text-alert-critical">
+                {r.expenses ? fmtCOP(r.expenses) : '—'}
               </td>
               <td
-                className={`py-1.5 text-right font-semibold tabular-nums ${r.profit < 0 ? 'text-alert-critical' : ''}`}
-                title={fmtCOP(r.profit)}
+                className={`py-1.5 text-right font-semibold tabular-nums whitespace-nowrap ${r.profit < 0 ? 'text-alert-critical' : ''}`}
               >
-                {r.sales || r.expenses ? fmtCompact(r.profit) : '—'}
+                {r.sales || r.expenses ? fmtCOP(r.profit) : '—'}
               </td>
               <td className="py-1.5 text-right tabular-nums">{r.margin != null ? fmtPct(r.margin, 0) : '—'}</td>
-              <td className="py-1.5 text-right tabular-nums">{r.perDay != null && r.sales ? fmtCompact(r.perDay) : '—'}</td>
+              <td className="py-1.5 text-right tabular-nums whitespace-nowrap">{r.perDay != null && r.sales ? fmtCOP(r.perDay) : '—'}</td>
               <td className="py-1.5 text-right tabular-nums text-brand-text-secondary">{fmtInt(r.units)}</td>
             </tr>
           ))}

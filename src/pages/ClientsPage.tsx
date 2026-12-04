@@ -3,7 +3,7 @@ import RankingTable from '../components/RankingTable';
 import type { Dataset } from '../lib/sales';
 import { periodLabel, periodRange, type Filters } from '../lib/filters';
 import { rankBy, salesFor } from '../lib/metrics';
-import { fmtCompact, fmtPct } from '../lib/format';
+import { fmtCOP, fmtPct } from '../lib/format';
 
 interface Props {
   ds: Dataset;
@@ -31,7 +31,7 @@ export default function ClientsPage({ ds, filters }: Props) {
       keyLabel="Cliente"
       rows={rows}
       limit={25}
-      note={`Ventas genéricas / consumidor final: ${fmtCompact(genericNet)} (${fmtPct(total ? genericNet / total : 0)})`}
+      note={`Ventas genéricas / consumidor final: ${fmtCOP(genericNet)} (${fmtPct(total ? genericNet / total : 0)})`}
     />
   );
 }
