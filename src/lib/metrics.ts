@@ -82,6 +82,50 @@ export function monthlySeries(ds: Dataset, year: number, range: MonthRange) {
   }));
 }
 
+export const daysInMonth = (year: number, month: number) => new Date(year, month, 0).getDate();
+
+export interface MonthDetail {
+  year: number;
+  /** Venta por día (índice 0 = día 1); null para días que no existen o aún no llegan. */
+  daily: (number | null)[];
+  summary: Summary;
+  activeDays: number;
+  best: { day: number; net: number } | null;
+  /** Último día con datos si el mes está en curso; null si está completo. */
+  partialDay: number | null;
+}
+
+export function monthDetail(ds: Dataset, year: number, month: number): MonthDetail {
+  const last = ds.lastDate;
+  const lastYear = last.getFullYear();
+  const lastMonth = last.getMonth() + 1;
+  const future = year > lastYear || (year === lastYear && month > lastMonth);
+  const partialDay = year === lastYear && month === lastMonth ? last.getDate() : null;
+  const days = future ? 0 : partialDay ?? daysInMonth(year, month);
+
+  const sales = ds.sales.filter((s) => s.year === year && s.month === month);
+  const daily: (number | null)[] = Array.from({ length: 31 }, (_, i) => (i < days ? 0 : null));
+  for (const s of sales) if (daily[s.day - 1] != null) daily[s.day - 1]! += s.net;
+
+  let best: MonthDetail['best'] = null;
+  daily.forEach((v, i) => {
+    if (v && (!best || v > best.net)) best = { day: i + 1, net: v };
+  });
+
+  return {
+    year,
+    daily,
+    summary: summarize(sales),
+    activeDays: daily.filter((v) => v).length,
+    best,
+    partialDay,
+  };
+}
+
+/** Venta del mes hasta un día dado (para comparar contra un mes en curso). */
+export const netThroughDay = (d: MonthDetail, day: number) =>
+  d.daily.slice(0, day).reduce<number>((sum, v) => sum + (v ?? 0), 0);
+
 /** Ventas del año por mes, una columna por canal (para barras apiladas). */
 export function channelMonthly(ds: Dataset, year: number, range: MonthRange, channels: string[]) {
   const cutoff = cutoffFor(ds, year);

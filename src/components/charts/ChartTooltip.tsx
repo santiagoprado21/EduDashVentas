@@ -6,13 +6,17 @@ export default function ChartTooltip({
   payload,
   label,
   footer,
-}: TooltipProps<number, string> & { footer?: (label: string) => string | null }) {
+  formatLabel,
+}: TooltipProps<number, string> & {
+  footer?: (label: string) => string | null;
+  formatLabel?: (label: string) => string;
+}) {
   if (!active || !payload?.length) return null;
   const note = footer?.(String(label));
 
   return (
     <div className="bg-white border border-brand-border rounded-lg shadow-card-hover px-3 py-2 text-[11px]">
-      <div className="font-semibold text-brand-navy mb-1">{label}</div>
+      <div className="font-semibold text-brand-navy mb-1">{formatLabel ? formatLabel(String(label)) : label}</div>
       {payload.map((p) =>
         p.value == null ? null : (
           <div key={p.dataKey as string} className="flex items-center gap-2">

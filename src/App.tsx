@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Boxes, LayoutDashboard, Package, Store, Table2, Users } from 'lucide-react';
+import { AlertTriangle, Boxes, CalendarDays, LayoutDashboard, Package, Store, Table2, Users } from 'lucide-react';
 import TopBar from './components/TopBar';
 import Sidebar, { type NavItem } from './components/Sidebar';
 import FilterBar from './components/FilterBar';
 import LoginScreen from './components/LoginScreen';
 import DataPreview from './components/DataPreview';
 import OverviewPage from './pages/OverviewPage';
+import MonthPage from './pages/MonthPage';
 import ProductsPage from './pages/ProductsPage';
 import ClientsPage from './pages/ClientsPage';
 import FeriasPage from './pages/FeriasPage';
@@ -21,6 +22,7 @@ const easing = [0.16, 1, 0.3, 1] as const;
 
 const NAV: NavItem[] = [
   { id: 'overview', label: 'Resumen', icon: LayoutDashboard },
+  { id: 'month', label: 'Por mes', icon: CalendarDays },
   { id: 'products', label: 'Productos', icon: Package },
   { id: 'clients', label: 'Clientes', icon: Users },
   { id: 'ferias', label: 'Ferias', icon: Store },
@@ -28,7 +30,7 @@ const NAV: NavItem[] = [
   { id: 'data', label: 'Datos', icon: Table2 },
 ];
 
-const SALES_TABS = ['overview', 'products', 'clients'];
+const SALES_TABS = ['overview', 'month', 'products', 'clients'];
 
 type FilterState = Omit<Filters, 'year'> & { year: number | null };
 
@@ -128,7 +130,9 @@ export default function App() {
           </div>
         )}
 
-        {ds && SALES_TABS.includes(tab) && <FilterBar ds={ds} filters={filters} onChange={setFilterState} />}
+        {ds && SALES_TABS.includes(tab) && (
+          <FilterBar ds={ds} filters={filters} onChange={setFilterState} showPeriod={tab !== 'month'} />
+        )}
 
         <AnimatePresence mode="wait">
           {sales.data && filtered && (
@@ -140,6 +144,7 @@ export default function App() {
               transition={{ duration: 0.3, ease: easing }}
             >
               {tab === 'overview' && <OverviewPage ds={filtered} filters={filters} />}
+              {tab === 'month' && <MonthPage ds={filtered} />}
               {tab === 'products' && <ProductsPage ds={filtered} filters={filters} />}
               {tab === 'clients' && <ClientsPage ds={filtered} filters={filters} />}
               {tab === 'ferias' && ferias.data && <FeriasPage data={ferias.data} />}

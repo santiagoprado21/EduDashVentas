@@ -13,6 +13,8 @@ interface Props {
   ds: Dataset;
   filters: Filters;
   onChange: (next: Filters) => void;
+  /** false en vistas que eligen año y mes por su cuenta. */
+  showPeriod?: boolean;
 }
 
 const all = (label: string) => ({ value: 'all', label });
@@ -25,9 +27,9 @@ function yearSpan(years: number[] = []): string {
   return min === max ? String(max) : `${min}–${max}`;
 }
 
-export default function FilterBar({ ds, filters, onChange }: Props) {
+export default function FilterBar({ ds, filters, onChange, showPeriod = true }: Props) {
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value });
-  const active = activeFilterCount(filters);
+  const active = activeFilterCount(showPeriod ? filters : { ...filters, period: 'all' });
   const years = filters.vendor === 'all' ? ds.years : ds.vendorYears[filters.vendor] ?? ds.years;
 
   const setVendor = (vendor: string) => {
@@ -39,19 +41,23 @@ export default function FilterBar({ ds, filters, onChange }: Props) {
   return (
     <div className="card px-4 py-3 mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
       <SlidersHorizontal size={13} className="text-brand-text-muted" />
-      <FilterSelect
-        label="Año"
-        value={String(filters.year)}
-        options={years.map((y) => ({ value: String(y), label: String(y) }))}
-        onChange={(v) => set('year', Number(v))}
-      />
-      <FilterSelect
-        label="Periodo"
-        value={filters.period}
-        options={PERIOD_OPTIONS}
-        onChange={(v) => set('period', v)}
-      />
-      <div className="h-5 w-px bg-brand-border" />
+      {showPeriod && (
+        <>
+          <FilterSelect
+            label="Año"
+            value={String(filters.year)}
+            options={years.map((y) => ({ value: String(y), label: String(y) }))}
+            onChange={(v) => set('year', Number(v))}
+          />
+          <FilterSelect
+            label="Periodo"
+            value={filters.period}
+            options={PERIOD_OPTIONS}
+            onChange={(v) => set('period', v)}
+          />
+          <div className="h-5 w-px bg-brand-border" />
+        </>
+      )}
       <FilterSelect
         label="Vendedor"
         value={filters.vendor}
@@ -94,7 +100,9 @@ export default function FilterBar({ ds, filters, onChange }: Props) {
       {active > 0 && (
         <button
           className="ml-auto flex items-center gap-1 text-[10px] font-semibold text-brand-text-secondary border border-brand-border rounded-lg px-2 py-1.5 hover:text-brand-navy hover:border-brand-blue transition-colors"
-          onClick={() => onChange({ ...filters, ...DIMENSION_DEFAULTS })}
+          onClick={() =>
+            onChange({ ...filters, ...DIMENSION_DEFAULTS, period: showPeriod ? 'all' : filters.period })
+          }
         >
           <X size={11} />
           Limpiar ({active})
